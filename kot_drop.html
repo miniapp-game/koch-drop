@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#11101d">
+<title>КОТ ДРОП — симулятор кейсов</title>
+<style>
+:root{--bg:#11101d;--panel:#1b1930;--panel2:#25213e;--line:#393252;--purple:#a78bfa;--gold:#ffd166;--muted:#a9a4bd}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#292044 0,#11101d 48%);color:#f7f4ff;font-family:Inter,system-ui,Arial,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;color:white;font-weight:800;border-radius:12px;padding:12px 16px;background:linear-gradient(135deg,#9b72ff,#6843d5);box-shadow:0 5px 16px #6843d533;transition:.18s}
+button:hover{transform:translateY(-2px);filter:brightness(1.1)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+header{max-width:980px;margin:auto;padding:20px 16px 8px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-size:clamp(25px,5vw,36px);font-weight:1000;letter-spacing:-1.5px}.logo span{color:#ffbd59}.sub{color:var(--muted);font-size:12px;letter-spacing:1.5px}
+.wallet{background:#211d36;border:1px solid #554275;border-radius:14px;padding:10px 15px;font-weight:900;color:var(--gold)}
+main{max-width:980px;margin:auto;padding:12px 16px 42px}
+nav{display:flex;gap:8px;overflow:auto;padding:10px 0 18px}nav button{white-space:nowrap;background:#25213c;box-shadow:none;border:1px solid #40375c}nav button.active{background:linear-gradient(135deg,#9b72ff,#6843d5);border-color:transparent}
+.page{display:none}.page.active{display:block}
+.hero{background:linear-gradient(135deg,#332454,#211c38 60%,#292044);border:1px solid #514071;border-radius:20px;padding:20px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;overflow:hidden}
+.hero h1{font-size:clamp(23px,5vw,34px);margin:0 0 6px}.hero p{margin:0;color:#d0c8e8}.hero .cat{font-size:76px;filter:drop-shadow(0 8px 12px #0006)}
+h2{font-size:21px;margin:22px 0 13px}.muted{color:var(--muted)}.case-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.case{position:relative;text-align:center;padding:17px 10px 14px;background:linear-gradient(160deg,#282341,#1b1930);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.case:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--accent)}
+.case .emoji{font-size:58px;margin:3px 0 5px;filter:drop-shadow(0 8px 10px #0005)}.case h3{margin:5px 0}.case p{margin:5px 0 12px;color:var(--muted);font-size:12px}.price{color:var(--gold);font-weight:900;margin-bottom:10px}.case button{width:100%}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px}
+#opening{display:none;margin:16px 0;background:#171426;border:1px solid #59467b;border-radius:18px;padding:15px;text-align:center}
+.roulette-window{overflow:hidden;position:relative;border:1px solid #59467b;background:#211b35;border-radius:13px;margin:14px 0;padding:10px 0}
+.roulette-window:after{content:"";position:absolute;top:0;bottom:0;left:50%;width:3px;background:#ffe08a;box-shadow:0 0 12px #ffd166;z-index:2}
+.roulette-track{display:flex;gap:8px;width:max-content;transform:translateX(0)}
+.roll-item{width:94px;height:104px;flex-shrink:0;border:1px solid #4a4261;border-radius:10px;background:#302a49;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.roll-item b{font-size:11px}.roll-item span{font-size:36px}
+.result{display:none;margin-top:12px;padding:15px;background:#2a2342;border-radius:14px}.result .big{font-size:65px}.result h3{margin:4px}
+.rarity{font-size:12px;font-weight:1000;letter-spacing:1px}.common{color:#c4c2d0}.rare{color:#52c6ff}.epic{color:#c18aff}.legendary{color:#ffd166}.mythic{color:#ff668d}
+.inventory-grid,.pet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;position:relative}
+.item .emoji{font-size:38px}.item h3{font-size:14px;margin:6px 0}.item small{color:var(--muted)}.item button{width:100%;margin-top:9px;padding:9px;font-size:12px}
+.tag{display:inline-block;font-size:10px;padding:4px 7px;border-radius:99px;background:#37304e;color:#ddd;margin:4px}
+.pet-card{background:linear-gradient(150deg,#292340,#1a182d);border:1px solid var(--line);border-radius:15px;padding:14px;text-align:center}.pet-card .emoji{font-size:46px}.pet-card h3{margin:5px}.pet-card p{font-size:12px;color:var(--muted);margin:4px}.pet-card.equipped{border-color:#b08cff;box-shadow:0 0 0 1px #b08cff55}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.stat{background:#211d35;border-radius:12px;padding:12px 6px;text-align:center}.stat b{display:block;font-size:19px;color:var(--gold)}.stat small{color:var(--muted);font-size:10px}
+.leader{display:flex;align-items:center;gap:10px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:8px 0}.rank{font-size:20px;width:30px}.leader .name{flex:1;font-weight:800}.leader b{color:var(--gold)}
+.notice{background:#211d35;border:1px solid #45395e;padding:12px;border-radius:12px;color:#c9c2dc;font-size:12px;line-height:1.5;margin-top:16px}
+footer{text-align:center;color:#716b83;font-size:11px;padding:15px}
+@media(min-width:650px){.case-grid{grid-template-columns:repeat(4,1fr)}.inventory-grid,.pet-grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="logo">🐱 КОТ <span>ДРОП</span></div><div class="sub">СИМУЛЯТОР КЕЙСОВ • МЯУ!</div></div>
+ <div class="wallet">🪙 <span id="coins">1 000</span></div>
+</header>
+<main>
+ <nav>
+  <button class="active" data-page="cases">🎁 Кейсы</button>
+  <button data-page="inventory">🎒 Инвентарь</button>
+  <button data-page="pets">🐾 Питомцы</button>
+  <button data-page="upgrade">🔧 Улучшения</button>
+ </nav>
+
+ <section id="cases" class="page active">
+  <div class="hero"><div><h1>Поймай свой дроп!</h1><p>Открывай кейсы, собирай котиков и найди легендарного КОТА-БОГА.</p></div><div class="cat" id="heroCat">😺</div></div>
+  <div class="stats">
+   <div class="stat"><b id="openedStat">0</b><small>КЕЙСОВ ОТКРЫТО</small></div>
+   <div class="stat"><b id="collectionStat">0</b><small>ПРЕДМЕТОВ</small></div>
+   <div class="stat"><b id="bestStat">—</b><small>ЛУЧШАЯ РЕДКОСТЬ</small></div>
+  </div>
+  <h2>Выбери кейс</h2><div class="case-grid" id="caseGrid"></div>
+  <div id="opening">
+   <b id="rollTitle">Открываем кейс...</b>
+   <div class="roulette-window"><div class="roulette-track" id="rouletteTrack"></div></div>
+   <div class="muted" id="rollHint">Удачи! 😸</div>
+   <div class="result" id="result"><div class="big" id="resultEmoji"></div><h3 id="resultName"></h3><div class="rarity" id="resultRarity"></div><p id="resultValue"></p><button id="keepBtn">Забрать в инвентарь</button></div>
+  </div>
+ </section>
+
+ <section id="inventory" class="page">
+  <h2>🎒 Твой инвентарь</h2><p class="muted">Предметы можно продать за монеты. Дубликаты тоже считаются!</p>
+  <div class="inventory-grid" id="inventoryGrid"></div>
+  <div style="text-align:center;margin-top:15px"><button id="sellAllBtn">Продать всё</button></div>
+ </section>
+
+ <section id="pets" class="page">
+  <div class="hero"><div><h1>🐾 Коллекция котиков</h1><p>Редкие находки становятся твоими питомцами. Выбери любимца!</p></div><div class="cat" id="petHero">🐈</div></div>
+  <div class="card"><b>Активный питомец: </b><span id="equippedName">Обычный кот</span><p class="muted">Питомцы открываются при выпадении соответствующих предметов из кейсов.</p></div>
+  <h2>Твои питомцы</h2><div class="pet-grid" id="petGrid"></div>
+ </section>
+
+ <section id="upgrade" class="page">
+  <div class="hero"><div><h1>🔧 Мастерская улучшений</h1><p>Поставь предмет и попробуй прокрутить его на следующий уровень редкости.</p></div><div class="cat">🛠️</div></div>
+  <div class="card">
+   <h2 style="margin-top:0">Выбери предмет для улучшения</h2>
+   <div id="upgradeSource" class="inventory-grid"></div>
+   <div class="stats">
+    <div class="stat"><b id="upgradeChance">—</b><small>ШАНС УСПЕХА</small></div>
+    <div class="stat"><b id="upgradeTarget">—</b><small>ЦЕЛЬ</small></div>
+    <div class="stat"><b id="upgradeCost">—</b><small>СТОИМОСТЬ</small></div>
+   </div>
+   <div style="text-align:center"><button id="upgradeBtn" disabled>🎰 Крутить улучшение</button></div>
+   <div id="upgradeResult" class="result" style="text-align:center"></div>
+   <p class="muted" style="font-size:12px">При неудаче выбранный виртуальный предмет теряется. Реальных денег или оружия в игре нет.</p>
+  </div>
+ </section>
+
+ <div class="notice">🎮 Это бесплатный игровой симулятор. Монеты и предметы виртуальные, не имеют денежной ценности и не выводятся в реальные деньги. Прогресс хранится в браузере на этом устройстве.</div>
+</main>
+<footer>КОТ ДРОП © 2026 • Сделано с 🐾</footer>
+<script>
+const cases=[
+ {name:"Котёнок",emoji:"🐱",price:100,accent:"#9b8cff",desc:"Первый шаг в мир дропа"},
+ {name:"Рыжий",emoji:"🐈",price:150,accent:"#ff9c62",desc:"Тёплый и пушистый"},
+ {name:"Молочный",emoji:"🥛",price:200,accent:"#e6e1ff",desc:"Нежный сюрприз"},
+ {name:"Ночной",emoji:"🌙",price:250,accent:"#7786db",desc:"Тайны ночи"},
+ {name:"Пиратский",emoji:"🏴‍☠️",price:300,accent:"#d69a58",desc:"Сокровища на борту"},
+ {name:"Лесной",emoji:"🌲",price:350,accent:"#5bc58b",desc:"Добыча из чащи"},
+ {name:"Ледяной",emoji:"❄️",price:400,accent:"#67d8ff",desc:"Холодный дроп"},
+ {name:"Пустынный",emoji:"🏜️",price:450,accent:"#e9b65b",desc:"Жаркие находки"},
+ {name:"Золотой",emoji:"👑",price:500,accent:"#ffd166",desc:"Для ценителей"},
+ {name:"Неоновый",emoji:"💜",price:600,accent:"#e879f9",desc:"Сияние редкостей"},
+ {name:"Робо-кот",emoji:"🤖",price:700,accent:"#68c9d8",desc:"Технологичный кейс"},
+ {name:"Вулкан",emoji:"🌋",price:800,accent:"#ff765e",desc:"Огненный характер"},
+ {name:"Океан",emoji:"🌊",price:900,accent:"#4da9ef",desc:"Глубокие тайны"},
+ {name:"Космос",emoji:"🚀",price:1000,accent:"#52c6ff",desc:"За пределами удачи"},
+ {name:"Дракон",emoji:"🐉",price:1200,accent:"#ef6c86",desc:"Драгоценная добыча"},
+ {name:"Самурай",emoji:"⚔️",price:1400,accent:"#dc7777",desc:"Честь и редкость"},
+ {name:"Киберпанк",emoji:"🌆",price:1600,accent:"#f472b6",desc:"Город будущего"},
+ {name:"Призрачный",emoji:"👻",price:1800,accent:"#b7a5ff",desc:"Таинственный дроп"},
+ {name:"Королевский",emoji:"🏰",price:2200,accent:"#e6bd65",desc:"Дворцовая коллекция"},
+ {name:"Галактика",emoji:"🌌",price:2800,accent:"#a78bfa",desc:"Звёздный уровень"},
+ {name:"Мифический",emoji:"🔮",price:3500,accent:"#ff668d",desc:"Легенды оживают"},
+ {name:"Кот-Бог",emoji:"🐈‍⬛",price:5000,accent:"#ffd166",desc:"Самый дорогой кейс"}
+];
+const items=[
+ {id:"cat",name:"Обычный кот",emoji:"🐱",rarity:"common",chance:40,value:50},
+ {id:"fluffy",name:"Пушистик",emoji:"🐈",rarity:"common",chance:25,value:100},
+ {id:"glasses",name:"Кот в очках",emoji:"😎",rarity:"rare",chance:18,value:250},
+ {id:"space",name:"Космический кот",emoji:"🚀",rarity:"rare",chance:10,value:500},
+ {id:"wizard",name:"Магический кот",emoji:"🧙",rarity:"epic",chance:4,value:1000},
+ {id:"gold",name:"Золотой кот",emoji:"🐯",rarity:"legendary",chance:2,value:2500},
+ {id:"god",name:"КОТ-БОГ",emoji:"👑",rarity:"mythic",chance:1,value:10000}
+];
+const rarityNames={common:"ОБЫЧНЫЙ",rare:"РЕДКИЙ",epic:"ЭПИЧЕСКИЙ",legendary:"ЛЕГЕНДАРНЫЙ",mythic:"МИФИЧЕСКИЙ"};
+const demoLeaders=[{name:"Мурзик_Pro",score:18400},{name:"CatQueen",score:12600},{name:"Котофей",score:8900},{name:"Лапка",score:5400}];
+let state=loadState(), pending=null, rolling=false, selectedUpgrade=null, upgradeRolling=false;
+function loadState(){try{let s=JSON.parse(localStorage.getItem("kotDropSave"));if(s&&typeof s.coins==="number")return {...{coins:1000,inventory:[],opened:0,equipped:"cat"},...s}}catch(e){}return {coins:1000,inventory:[],opened:0,equipped:"cat"}}
+function save(){localStorage.setItem("kotDropSave",JSON.stringify(state));renderHeader()}
+function fmt(n){return Math.floor(n).toLocaleString("ru-RU")}
+function ownedIds(){return [...new Set(state.inventory.map(x=>x.id).concat("cat"))]}
+function renderHeader(){document.getElementById("coins").textContent=fmt(state.coins);document.getElementById("openedStat").textContent=state.opened;document.getElementById("collectionStat").textContent=state.inventory.length;let best=state.inventory.reduce((a,x)=>rank(x.rarity)>rank(a)?x.rarity:a,"");document.getElementById("bestStat").textContent=best?rarityNames[best]:"—";document.getElementById("heroCat").textContent=(items.find(x=>x.id===state.equipped)||items[0]).emoji}
+function rank(r){return ["","common","rare","epic","legendary","mythic"].indexOf(r)}
+function renderCases(){document.getElementById("caseGrid").innerHTML=cases.map((c,i)=>`<article class="case" style="--accent:${c.accent}"><div class="emoji">${c.emoji}</div><h3>${c.name}</h3><p>${c.desc}</p><div class="price">🪙 ${fmt(c.price)}</div><button onclick="openCase(${i})">Открыть кейс</button></article>`).join("")}
+function chooseItem(){let r=Math.random()*100,sum=0;for(const it of items){sum+=it.chance;if(r<sum)return it}return items[0]}
+function openCase(i){if(rolling)return;const c=cases[i];if(state.coins<c.price){alert("Не хватает монет 😿");return}state.coins-=c.price;state.opened++;save();rolling=true;pending=chooseItem();const panel=document.getElementById("opening"),track=document.getElementById("rouletteTrack"),result=document.getElementById("result");panel.style.display="block";result.style.display="none";document.getElementById("rollTitle").textContent="Кейс "+c.name+" открывается...";document.getElementById("rollHint").textContent="Барабан крутится!";track.style.transition="none";track.style.transform="translateX(0)";
+let pool=[];for(let j=0;j<28;j++)pool.push(items[Math.floor(Math.random()*items.length)]);pool[23]=pending;track.innerHTML=pool.map(x=>`<div class="roll-item"><span>${x.emoji}</span><b>${x.name}</b></div>`).join("");const cardWidth=102, offset=23*cardWidth-((track.parentElement.clientWidth/2)-47);requestAnimationFrame(()=>requestAnimationFrame(()=>{track.style.transition="transform 4.2s cubic-bezier(.08,.72,.12,1)";track.style.transform=`translateX(-${offset}px)`}));setTimeout(()=>{rolling=false;document.getElementById("rollTitle").textContent="ТВОЙ ДРОП!";document.getElementById("rollHint").textContent="Поздравляем с находкой!";document.getElementById("resultEmoji").textContent=pending.emoji;document.getElementById("resultName").textContent=pending.name;document.getElementById("resultRarity").className="rarity "+pending.rarity;document.getElementById("resultRarity").textContent=rarityNames[pending.rarity];document.getElementById("resultValue").textContent="Стоимость продажи: "+fmt(pending.value)+" 🪙";result.style.display="block";document.getElementById("keepBtn").onclick=()=>{state.inventory.push({...pending,uid:Date.now()+Math.random()});save();result.style.display="none";document.getElementById("rollTitle").textContent="Предмет добавлен в инвентарь!";renderAll()};},4300)}
+function renderInventory(){const el=document.getElementById("inventoryGrid");if(!state.inventory.length){el.innerHTML='<div class="card muted" style="grid-column:1/-1;text-align:center">Пока пусто. Открой первый кейс! 😺</div>';return}el.innerHTML=state.inventory.map((x,i)=>`<div class="item"><div class="emoji">${x.emoji}</div><h3>${x.name}</h3><span class="rarity ${x.rarity}">${rarityNames[x.rarity]}</span><p><small>🪙 ${fmt(x.value)}</small></p><button onclick="sellOne(${i})">Продать</button></div>`).join("")}
+function sellOne(i){let x=state.inventory.splice(i,1)[0];state.coins+=x.value;save();renderAll()}
+function sellAll(){if(!state.inventory.length)return;let total=state.inventory.reduce((a,x)=>a+x.value,0);state.coins+=total;state.inventory=[];save();renderAll();alert("Продано за "+fmt(total)+" монет!")}
+function renderPets(){let ids=ownedIds(),el=document.getElementById("petGrid");document.getElementById("equippedName").textContent=(items.find(x=>x.id===state.equipped)||items[0]).name;document.getElementById("petHero").textContent=(items.find(x=>x.id===state.equipped)||items[0]).emoji;el.innerHTML=items.map(x=>{let has=ids.includes(x.id),eq=state.equipped===x.id;return `<div class="pet-card ${eq?"equipped":""}"><div class="emoji">${has?x.emoji:"❔"}</div><h3>${has?x.name:"Неизвестный кот"}</h3><span class="rarity ${x.rarity}">${has?rarityNames[x.rarity]:"ЗАКРЫТО"}</span><p>${has?"Питомец найден!":"Открой кейс, чтобы найти его."}</p><button ${!has||eq?"disabled":""} onclick="equip('${x.id}')">${eq?"Выбран":has?"Выбрать":"Закрыто"}</button></div>`}).join("")}
+function equip(id){if(!ownedIds().includes(id))return;state.equipped=id;save();renderPets();renderHeader()}
+function renderUpgrade(){
+ const box=document.getElementById("upgradeSource");
+ if(!state.inventory.length){box.innerHTML='<div class="card muted" style="grid-column:1/-1;text-align:center">Нет предметов для улучшения. Сначала открой кейс 😺</div>';selectedUpgrade=null;updateUpgradeInfo();return}
+ box.innerHTML=state.inventory.map(x=>`<div class="item" style="border-color:${String(selectedUpgrade)===String(x.uid)?"#b08cff":"var(--line)"}"><div class="emoji">${x.emoji}</div><h3>${x.name}</h3><span class="rarity ${x.rarity}">${rarityNames[x.rarity]}</span><p><small>🪙 ${fmt(x.value)}</small></p><button onclick="selectUpgrade('${x.uid}')">${String(selectedUpgrade)===String(x.uid)?"Выбрано":"Выбрать"}</button></div>`).join("");
+ updateUpgradeInfo();
+}
+function selectUpgrade(uid){selectedUpgrade=uid;renderUpgrade()}
+function updateUpgradeInfo(){
+ const item=state.inventory.find(x=>String(x.uid)===String(selectedUpgrade));
+ const chanceEl=document.getElementById("upgradeChance"),targetEl=document.getElementById("upgradeTarget"),costEl=document.getElementById("upgradeCost"),btn=document.getElementById("upgradeBtn");
+ if(!item){chanceEl.textContent="—";targetEl.textContent="—";costEl.textContent="—";btn.disabled=true;return}
+ const next=items.find(x=>rank(x.rarity)===Math.min(5,rank(item.rarity)+1));
+ const chance=Math.max(8,Math.min(65,Math.round(52-rank(item.rarity)*8))),fee=Math.round(item.value*.2);
+ chanceEl.textContent=chance+"%";targetEl.textContent=next?next.emoji+" "+next.name:"MAX";costEl.textContent=fmt(fee)+" 🪙";
+ btn.disabled=upgradeRolling||!next;
+}
+function runUpgrade(){
+ if(upgradeRolling)return;
+ const idx=state.inventory.findIndex(x=>String(x.uid)===String(selectedUpgrade));if(idx<0)return;
+ const source=state.inventory[idx],next=items.find(x=>rank(x.rarity)===rank(source.rarity)+1);if(!next)return;
+ const chance=Math.max(8,Math.min(65,Math.round(52-rank(source.rarity)*8))),fee=Math.round(source.value*.2);
+ if(state.coins<fee){alert("Не хватает монет на попытку!");return}
+ state.coins-=fee;upgradeRolling=true;save();updateUpgradeInfo();
+ const out=document.getElementById("upgradeResult");out.style.display="block";out.innerHTML='<div class="big">🎰</div><h3>Рулетка улучшения крутится...</h3><p class="muted">Проверяем шанс...</p>';
+ let ticks=0;const timer=setInterval(()=>{ticks++;out.querySelector(".big").textContent=["🔧","⚙️","🎰","✨"][ticks%4];if(ticks>=12){clearInterval(timer);const success=Math.random()*100<chance;const pos=state.inventory.findIndex(x=>String(x.uid)===String(selectedUpgrade));if(pos>=0){state.inventory.splice(pos,1);if(success)state.inventory.push({...next,uid:Date.now()+Math.random()})}selectedUpgrade=null;upgradeRolling=false;save();out.innerHTML=success?`<div class="big">${next.emoji}</div><h3 class="legendary">УСПЕХ! Улучшение прошло!</h3><p>Получен предмет: <b>${next.name}</b></p>`:`<div class="big">💥</div><h3 class="mythic">Неудача</h3><p>Предмет ${source.name} потерян. Попробуй ещё раз!</p>`;renderAll()}},160);
+}
+function renderAll(){renderHeader();renderInventory();renderPets();renderUpgrade()}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===b.dataset.page));renderAll()}));
+document.getElementById("sellAllBtn").addEventListener("click",sellAll);\ndocument.getElementById("upgradeBtn").addEventListener("click",runUpgrade);
+renderCases();renderAll();
+</script>
+</body>
+</html>
